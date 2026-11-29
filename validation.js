@@ -196,7 +196,8 @@ export function createValidator({poolData, metadata, evidence = null} = {}) {
       if (profile.item && held.has(profile.item)) out.push(issue('team.item_clause', `${set.item} is already held by another team member.`, `team[${index}].item`));
       held.add(profile.item);
     }
-    if (profiles.filter(profile => profile.mega).length !== 1) out.push(issue('team.mega_policy', 'Builder policy requires exactly one Mega candidate in any slot.', 'team'));
+    const megaCount = profiles.filter(profile => profile.mega).length;
+    if (megaCount < 1 || megaCount > 2) out.push(issue('team.mega_policy', 'Builder policy requires one or two Mega candidates.', 'team'));
     for (const anchor of preferences.pokemon || []) {
       const target = typeof anchor === 'string' ? anchor : anchor?.species;
       if (!team.some(set => id(set.pokemon?.species || set.species) === id(target))) out.push(issue('preference.pokemon', `The requested Pokémon ${target} is missing.`, 'preferences.pokemon'));

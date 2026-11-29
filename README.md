@@ -1,4 +1,4 @@
-# Champions Team Builder — synergy update
+# Champions Team Builder — Mega abilities and suggested cores
 
 Static browser application using the supplied October 2026 Champions Regulation M-C snapshot. No installation or external service is needed to generate teams after its bundled files load.
 
@@ -30,7 +30,10 @@ The suite covers dependency rules, ability and move preferences, actual rain/ter
 - Sleep Talk and Snore reserve Rest unless the active ability is Comatose; Spit Up and Swallow reserve Stockpile. Prerequisites are inserted atomically before random fillers, including for high-usage moves.
 - Rest/ability conflicts and several item-purpose conflicts are rejected.
 - Conditional sampling favors relevant ability/move flags, Stamina or Defense boosts with Body Press, Rest/Sleep Talk, Contrary attacks, and supported weather moves. Retained teammate associations have a stronger, bounded influence.
-- Team-plan notes name support providers. Expand “Bring-four options with field support” to see selections that retain those providers.
+- Mega cards show both pre-Mega and active Mega abilities; ordinary cards show their selected ability. Exports keep the entry-form ability.
+- The appended bottom section shows four distinct four-Pokémon cores with short strategy labels. Recommendations favor one Mega without requiring one in every core.
+- Teams can naturally contain one or two Mega candidates, with no toggle. Two-Mega teams offer separate lineups around each candidate; no recommended core assumes two Mega Evolutions in one battle.
+- Team-plan notes name support providers. Core selection keeps field dependencies and ally-damage protection together, checks Plus/Minus pairing, and labels Trick Room and Tailwind only when the selected four support those modes.
 - Generation and independent legality validation consume the same synergy policies. The legality validator still does not import the generation engine.
 
 `SYNERGY.md` documents policy choices, evidence, and limits. The public snapshot JSON and gzip files are unchanged. Source-data compiler scripts were absent from the uploaded archive and have not been reconstructed.
@@ -43,3 +46,7 @@ The suite covers dependency rules, ability and move preferences, actual rain/ter
 - `app.js`, `worker.js`, `index.html`, `styles.css`: browser application.
 - `public/`: original frozen data and source manifest.
 - `tests/synergy.test.js`: regression and generated-team tests.
+
+## Updating your GitHub Pages site
+
+Upload the revised `index.html`, `app.js`, `engine.js`, `validation.js` and `styles.css` to the same repository paths, replacing the previous versions. Keep `worker.js`, `synergy.js` and `public/` in place. Commit to the Pages source branch and wait for deployment, then refresh the page. This archive also includes `.nojekyll` for static GitHub Pages hosting.

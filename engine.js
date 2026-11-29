@@ -604,10 +604,59 @@ export function createEngine({poolData, metadata, evidence = null, seed} = {}) {
       const item = id(team[i].item); if (items.has(item)) out.push(ISSUE('ITEM_CLAUSE', 'Held items must be distinct.', `team.${i}.item`)); items.add(item);
       megaCount += p.megaOnly ? 1 : 0;
     }
-    if (megaCount !== 1) out.push(ISSUE('MEGA_COUNT', 'This builder uses exactly one Mega.'));
+    if (megaCount < 1 || megaCount > 2) out.push(ISSUE('MEGA_COUNT', 'This builder uses one or two Mega candidates.'));
     for (const name of pref.pokemon) if (!team.some(s => id(s.pokemon?.species) === id(name))) out.push(ISSUE('MISSING_ANCHOR', `Missing anchor: ${name}.`));
-    if (team.every(s => resolve(s.pokemon))) out.push(...strategyIssues(team, pref), ...teamSynergy(team,metadata).issues);
+    if (team.every(s => resolve(s.pokemon))) {
+      out.push(...strategyIssues(team, pref), ...teamSynergy(team,metadata).issues);
+      if (!out.length) {
+        const cores = suggestedCores(team);
+        if (cores.length < 4 || team.some((s,i) => resolve(s.pokemon).megaOnly && !cores.some(c => c.slots.includes(i)))) out.push(ISSUE('CORE_OPTIONS', 'The team needs four distinct supported bring-four options covering its Mega candidates. Unlock a slot to rebuild.'));
+      }
+    }
     return out;
+  }
+  function suggestedCores(team) {
+    if (team.length !== 6) return [];
+    const candidates = [];
+    for (const slots of teamSynergy(team,metadata).bringFour) {
+      const sets = slots.map(i => team[i]), c = fieldContext(sets), fs = c.fs;
+      const megaSlots = slots.filter(i => resolve(team[i].pokemon).megaOnly);
+      // Separate Mega modes: never evaluate two evolved forms in one core.
+      if (megaSlots.length > 1) continue;
+      if (fs.some((f,i) => f.abilityPartner && !fs.some((g,j) => i !== j && g.abilityPartner))) continue;
+      if (fs.some((f,i) => f.spreadRisk.some(m => !sets.some((s,j) => i !== j && safePartner(s,allyAttack(f,m)))))) continue;
+      const pressure = fs.filter(f => f.pressure).length, support = fs.some(f => usefulSupport(f,c.psychic));
+      const tailwind = fs.some(f => f.moveIds.has('tailwind')) && fs.filter(f => f.pressure && f.speed >= 80).length >= 2;
+      const room = fs.some(f => f.moveIds.has('trickroom')) && fs.filter(f => f.slow).length >= 2 && protectsSetup(c);
+      const speed = tailwind || room || fs.some(f => f.speedControl.some(m => SOFT_SPEED.has(m) && !blockedByPsychic(f,m,c.psychic)));
+      const modes = [];
+      for (const w of c.setters) if (fs.filter(f => f.benefits[w]).length >= 2 && !fs.some(f => ['cloudnine','airlock'].includes(f.activeAbility)))
+        modes.push({kind:w,label:`${WEATHER[w]} core`,description:'Weather support + matching attackers.'});
+      if (room) modes.push({kind:'room',label:'Trick Room core',description:'Protected setup + slow attackers.'});
+      if (tailwind) modes.push({kind:'tailwind',label:'Tailwind core',description:'Speed support + offensive pressure.'});
+      if (c.psychic && fs.some(f => f.moveIds.has('expandingforce'))) modes.push({kind:'psychic',label:'Psychic Terrain core',description:'Terrain support + Expanding Force.'});
+      if (pressure >= 3) modes.push({kind:'offense',label:'Offense core',description:'Three or more damage options.'});
+      modes.push({kind:'balance',label:'Balance core',description:support ? 'Attackers + supporting utility.' : 'Flexible four-Pokémon selection.'});
+      candidates.push({slots,megaSlot:megaSlots[0] ?? null,modes,score:Math.min(pressure,3) + Number(support) + Number(speed) + Number(room || tailwind) + (megaSlots.length === 1 ? 1.4 : 0)});
+    }
+    // Prefer supported plans, then vary the label and the selected Pokémon.
+    // Ranking is deterministic and does not change generation's random stream.
+    const chosen = [], usedModes = new Set();
+    const megaSlots = team.map((s,i) => resolve(s.pokemon).megaOnly ? i : -1).filter(i => i >= 0);
+    while (chosen.length < 4 && candidates.length) {
+      const uncovered = megaSlots.filter(i => !chosen.some(core => core.slots.includes(i)));
+      const available = 4-chosen.length <= uncovered.length ? candidates.filter(c => uncovered.includes(c.megaSlot)) : candidates;
+      if (!available.length) break;
+      const ranked = available.map(candidate => {
+        const mode = candidate.modes.find(m => !usedModes.has(m.kind)) || candidate.modes[0];
+        const overlap = chosen.length ? Math.max(...chosen.map(core => core.slots.filter(i => candidate.slots.includes(i)).length)) : 0;
+        return {candidate,mode,rank:candidate.score + (!usedModes.has(mode.kind) ? 1.5 : 0) + (uncovered.includes(candidate.megaSlot) ? 1 : 0) - overlap * .35};
+      }).sort((a,b) => b.rank-a.rank || a.candidate.slots.join('').localeCompare(b.candidate.slots.join('')));
+      const {candidate,mode} = ranked[0];
+      chosen.push({slots:[...candidate.slots],megaSlot:candidate.megaSlot,...mode}); usedModes.add(mode.kind);
+      candidates.splice(candidates.indexOf(candidate),1);
+    }
+    return chosen;
   }
   function identityFor(team, pref) {
     const c = fieldContext(team), weather = c.setters.size === 1 ? [...c.setters][0] : 'any';
@@ -636,11 +685,12 @@ export function createEngine({poolData, metadata, evidence = null, seed} = {}) {
       if (trickRoom) summary += roomDenial ? ' Imprison with Trick Room can deny opposing Trick Room.' : ' Trick Room is present without a full slow mode.';
     }
     const synergy = teamSynergy(team,metadata), notes = [...synergy.notes];
+    if (team.filter(s => resolve(s.pokemon).megaOnly).length === 2) notes.push('Two Mega options: choose one for each battle. The suggested cores offer separate Mega lineups.');
     if (c.terrain.size > 1) notes.push('Only one of the selected terrains can be active at a time.');
     if (c.psychic && c.fs.some(f => [...f.moveIds].some(m => blockedByPsychic(f,m,true)))) notes.push('Psychic Terrain limits priority attacks and Prankster status moves aimed at grounded foes.');
     const weatherSetterCount = weather === 'any' ? 0 : c.fs.filter(f => f.weather.has(weather)).length;
     if (weatherSetterCount > 1) notes.push(`More than one set supplies ${WEATHER[weather].toLowerCase()}.`);
-    return {title, summary, speedPlan:supportedRoom && !tailwind ? 'trick-room' : tailwind ? 'tailwind' : 'balanced', weather, notes, synergyLinks:synergy.links, supportedSelections:synergy.bringFour,
+    return {title, summary, speedPlan:supportedRoom && !tailwind ? 'trick-room' : tailwind ? 'tailwind' : 'balanced', weather, notes, synergyLinks:synergy.links, supportedSelections:synergy.bringFour, suggestedCores:suggestedCores(team),
       speedModes:[...(tailwind ? ['tailwind'] : []), ...(supportedRoom ? ['trick-room'] : []), ...(otherSpeed.length ? ['other-control'] : [])],
       incidentalTrickRoom:trickRoom && !supportedRoom, terrainModes:[...c.terrain], weatherSetterCount};
   }
@@ -663,7 +713,7 @@ export function createEngine({poolData, metadata, evidence = null, seed} = {}) {
     }
     for (const move of pref.moves) if (!available.some(p => record(p).moveIds.has(id(move)))) return fail('DATA_UNAVAILABLE', `${move} has no qualifying observed support in this snapshot.`, [{move}]);
     if (new Set(anchors.map(p => record(p).key)).size !== anchors.length) return fail('CONSTRAINT_CONFLICT', 'The selected anchors include two forms of the same species.');
-    if (anchors.filter(p => p.megaOnly).length > 1) return fail('CONSTRAINT_CONFLICT', 'Choose one Mega anchor for this team.');
+    if (anchors.filter(p => p.megaOnly).length > 2) return fail('CONSTRAINT_CONFLICT', 'Choose at most two Mega anchors for this team.');
     const locks = new Set(request.locks || []);
     if ([...locks].some(i => !Number.isInteger(i) || i < 0 || i > 5 || !original[i])) return fail('INVALID_REQUEST', 'A locked slot does not contain an existing Pokémon.');
     const single = action === 'reroll-set' || action === 'reroll-pokemon';
@@ -686,7 +736,7 @@ export function createEngine({poolData, metadata, evidence = null, seed} = {}) {
     const open = fixed.map((s,i) => s ? -1 : i).filter(i => i >= 0);
     if (required.length > open.length) return fail('CONSTRAINT_CONFLICT', 'The anchors and fixed sets need more than six slots.');
     const fixedMegas = fixedSets.filter(s => resolve(s.pokemon).megaOnly);
-    if (fixedMegas.length + required.filter(p => p.megaOnly).length > 1) return fail('CONSTRAINT_CONFLICT', 'A fixed Mega conflicts with the requested Mega.');
+    if (fixedMegas.length + required.filter(p => p.megaOnly).length > 2) return fail('CONSTRAINT_CONFLICT', 'The fixed and requested sets contain more than two Mega candidates.');
     if (!open.length) {
       const issues = validateTeam(original, pref);
       if (issues.length) return fail('CONSTRAINT_CONFLICT', 'All sets are locked, but the requested strategy is not satisfied. Unlock a slot or change the constraints.', issues);
@@ -704,6 +754,10 @@ export function createEngine({poolData, metadata, evidence = null, seed} = {}) {
     const plannedSetters = new Set([...fieldContext(fixedSets).setters, ...required.flatMap(p => [...guaranteedSetters(p)])]);
     const drawMega = () => pick(optionsMega, optionsMega.map(p => globalWeights[record(p).index] * ([...guaranteedSetters(p)].some(w => plannedSetters.has(w)) ? .55 : 1)));
     let selectedMega = chosenRequiredMega || drawMega(), lastIssues = [], lastNeed = null;
+    // Occasionally reserve an alternative Mega, without a UI setting. This is
+    // a variety heuristic, not an observed tournament frequency. Constrained
+    // requests can fall back to one Mega after half of the search budget.
+    const preferSecondMega = !single && fixedMegas.length + required.filter(p => p.megaOnly).length < 2 && open.length > required.length + Number(!chosenRequiredMega) && random() < .25;
     const maxAttempts = 32;
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       diagnostics.attempts++;
@@ -713,6 +767,13 @@ export function createEngine({poolData, metadata, evidence = null, seed} = {}) {
       if (!chosenRequiredMega && attempt > 0 && attempt % 8 === 0) selectedMega = drawMega();
       const trial = fixed.slice(), pending = new Map(), plannedRows = [...required];
       if (!chosenRequiredMega && !plannedRows.includes(selectedMega)) plannedRows.unshift(selectedMega);
+      if (preferSecondMega && attempt < 16) {
+        const used = new Set([...fixedSpecies,...plannedRows.map(p => record(p).key)]);
+        const stones = new Set([...fixedItems,...plannedRows.filter(p => p.megaOnly).map(p => id(p.megaStone))]);
+        const alternatives = megas.filter(p => !used.has(record(p).key) && !stones.has(id(p.megaStone)) && planFrom(fixedSets,pref,[...plannedRows,p],selectedMega).conflictingWeather.length <= 1);
+        const second = pick(alternatives,alternatives.map(p => globalWeights[record(p).index] * (1 + (record(selectedMega).teammates.get(id(p.species)) || 0))));
+        if (second) plannedRows.push(second);
+      }
       const freeSlots = [...open];
       if (pinned) { pending.set(index, pinned); freeSlots.splice(freeSlots.indexOf(index),1); }
       for (const p of plannedRows) if (p !== pinned) pending.set(freeSlots.shift(), p);
@@ -786,7 +847,7 @@ export function createEngine({poolData, metadata, evidence = null, seed} = {}) {
     return fail('SEARCH_EXHAUSTED', 'No complete supported team was found within the search budget. Your current team is unchanged; try unlocking a slot or using fewer Pokémon anchors.', details);
   }
   function catalog() {
-    return {pokemon:pool.map(p => ({species:p.species, displayName:displayName(p), baseSpecies:p.baseSpecies, available:record(p).available, megaOnly:p.megaOnly, types:[...p.types], usage:observedUsage(p), ...(!record(p).available ? {unavailableReason:'No complete observed option pool is available for this form.'} : {})})), moves:[...new Set(available.flatMap(p => record(p).q.moves.map(x => x.name)))].sort(), snapshot:{month:poolData.month, regulation:poolData.regulation, speciesCount:pool.length, availableCount:available.length, megaCount:megas.length, source:poolData.source || 'Bundled observed statistics', sourceUrls:poolData.sourceUrls || {}, statScale:'champions-sp'}};
+    return {pokemon:pool.map(p => ({species:p.species, displayName:displayName(p), baseSpecies:p.baseSpecies, available:record(p).available, megaOnly:p.megaOnly, megaAbility:p.megaOnly ? canonicalAbility(record(p).active[0]) : null, types:[...p.types], usage:observedUsage(p), ...(!record(p).available ? {unavailableReason:'No complete observed option pool is available for this form.'} : {})})), moves:[...new Set(available.flatMap(p => record(p).q.moves.map(x => x.name)))].sort(), snapshot:{month:poolData.month, regulation:poolData.regulation, speciesCount:pool.length, availableCount:available.length, megaCount:megas.length, source:poolData.source || 'Bundled observed statistics', sourceUrls:poolData.sourceUrls || {}, statScale:'champions-sp'}};
   }
   return {catalog, getPool:() => pool, resetSeed,
     build:request => buildRequest(request), validateTeam:(team, prefs) => validateTeam(team, prefs), validateSet:set => validateSet(set), inspectSet:set => inspectSet(set), makeSet:(...args) => makeSet(...args),

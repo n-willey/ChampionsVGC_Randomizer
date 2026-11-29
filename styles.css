@@ -203,10 +203,17 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8p
 #identitySummary { margin: 3px 0 0; color: #d0dce9; font-size: .9375rem; line-height: 1.65; }
 .identity-notes { margin: 7px 0 0; padding-left: 19px; color: #b9cbdc; font-size: .875rem; line-height: 1.6; }
 .identity-notes li + li { margin-top: 5px; }
-.support-selections { margin-top: 14px; color: #b9cbdc; font-size: .875rem; line-height: 1.6; }
-.support-selections summary { cursor: pointer; color: #b9f0d7; }
-.support-selections p { max-width: 80ch; }
-.support-selections ul { padding-left: 19px; }
+.set-fact.mega-ability dd { color: #b9f0d7; }
+.cores-section { margin-top: 24px; padding: 22px; }
+.cores-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
+.core-card { min-width: 0; padding: 17px; border: 1px solid #344d49; border-radius: 12px; background: #14232a; }
+.core-card h3 { margin: 0; color: #b9f0d7; font-size: 1rem; line-height: 1.4; }
+.core-card p { margin: 7px 0 15px; color: #b9cbdc; font-size: .875rem; line-height: 1.5; }
+.core-members { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.core-members li { display: flex; align-items: baseline; gap: 8px; font-size: .9375rem; line-height: 1.4; overflow-wrap: anywhere; }
+.core-slot { display: inline-flex; justify-content: center; flex: 0 0 22px; border: 1px solid #456056; border-radius: 5px; color: #a5c6bc; font-size: .75rem; }
+@media (max-width: 1000px) { .cores-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 560px) { .cores-grid { grid-template-columns: 1fr; } .cores-section { padding: 17px; } }
 .generation-status[data-state="busy"] { color: #d1e2ff; border-color: #425c7b; background: #192b41; }
 .generation-status[data-state="info"] { color: #c5d6ec; border-color: #344d66; background: #182737; }
 .generation-status[data-state="busy"]::before { content: ""; display: inline-block; width: .85rem; height: .85rem; margin-right: 9px; border: 2px solid #526e90; border-top-color: #ccdef7; border-radius: 50%; vertical-align: -.1rem; animation: builder-spin .8s linear infinite; }

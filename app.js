@@ -4,7 +4,7 @@ const els = {
   grid: byId('teamGrid'), paste: byId('pasteText'), pastePanel: byId('pastePanel'), copyStatus: byId('copyStatus'),
   badge: byId('dataBadge'), snapshot: byId('snapshotLabel'), summary: byId('summary'), profile: byId('teamProfile'),
   identitySummary: byId('identitySummary'), identityNotes: byId('identityNotes'), lockCount: byId('lockCount'),
-  supportSelections: byId('supportSelections'), supportSelectionList: byId('supportSelectionList'),
+  coresPanel: byId('coresPanel'), coresGrid: byId('coresGrid'),
   pokemonSearch: byId('pokemonSearch'), pokemonOptions: byId('pokemonOptions'), pokemonAnchors: byId('pokemonAnchors'),
   rerollUnlocked: byId('rerollUnlockedBtn'),
   unlockAll: byId('unlockAllBtn'), generationStatus: byId('generationStatus'), dataDetailsContent: byId('dataDetailsContent'),
@@ -214,7 +214,7 @@ function addPokemon() {
   if (row.available === false) return setStatus(`${catalogName(row)} has no complete supported set in this snapshot.`, 'error');
   if (state.preferences.pokemon.includes(row.species)) return setStatus('That Pokémon is already an anchor.', 'warning');
   if (state.preferences.pokemon.length >= 6) return setStatus('Choose at most six Pokémon anchors.', 'error');
-  if (row.megaOnly && state.preferences.pokemon.some(name => getSpeciesRow(name)?.megaOnly)) return setStatus('This builder uses one Mega per team. Remove the other Mega anchor first.', 'error');
+  if (row.megaOnly && state.preferences.pokemon.filter(name => getSpeciesRow(name)?.megaOnly).length >= 2) return setStatus('Choose at most two Mega anchors for this team.', 'error');
   state.preferences.pokemon.push(row.species);
   els.pokemonSearch.value = '';
   settingsChanged('Anchor added.');
@@ -238,13 +238,17 @@ function renderTeam() {
     const pokemon = set.pokemon;
     const name = setName(set), locked = state.locks.has(index), anchored = state.preferences.pokemon.includes(pokemon.species);
     const types = pokemon.types || getSpeciesRow(pokemon.species)?.types || [];
+    const megaAbility = getSpeciesRow(pokemon.species)?.megaAbility;
+    const abilityFacts = pokemon.megaOnly
+      ? `<div class="set-fact"><dt>Pre-Mega ability</dt><dd>${esc(set.ability)}</dd></div><div class="set-fact mega-ability"><dt>Mega ability</dt><dd>${esc(megaAbility || 'Unavailable')}</dd></div>`
+      : `<div class="set-fact"><dt>Ability</dt><dd>${esc(set.ability)}</dd></div>`;
     const sprite = pokemon.species.toLowerCase().replace(/[.'’]/g, '').replace(/\s+/g, '-');
     return `<article class="pokemon-card card${locked ? ' locked' : ''}${pokemon.megaOnly ? ' mega' : ''}" data-slot="${index}" aria-labelledby="pokemon-name-${index}">
       <div class="card-top"><span class="slot-label">Slot ${index + 1}${anchored ? ' · Anchor' : ''}</span><button class="lock-btn" type="button" data-lock="${index}" aria-pressed="${locked}" aria-label="${locked ? 'Unlock' : 'Lock'} ${esc(name)}">${locked ? 'Locked' : 'Lock'}</button></div>
       <div class="sprite-wrap"><span class="sprite-fallback" aria-hidden="true"></span><img class="sprite" src="https://play.pokemonshowdown.com/sprites/gen5/${encodeURIComponent(sprite)}.png" alt="" loading="lazy" decoding="async" width="96" height="96"></div>
       <h3 id="pokemon-name-${index}" class="pokemon-name">${esc(name)}</h3>
       <div class="type-pills">${types.map(type => `<span class="type-pill">${esc(type)}</span>`).join('')}${pokemon.megaOnly ? '<span class="mega-pill">Mega</span>' : ''}</div>
-      <dl class="set-facts"><div class="set-fact"><dt>Item</dt><dd>${esc(set.item)}</dd></div><div class="set-fact"><dt>Ability</dt><dd>${esc(set.ability)}</dd></div><div class="set-fact"><dt>Nature</dt><dd>${esc(set.spread.nature)}</dd></div></dl>
+      <dl class="set-facts"><div class="set-fact"><dt>Item</dt><dd>${esc(set.item)}</dd></div>${abilityFacts}<div class="set-fact"><dt>Nature</dt><dd>${esc(set.spread.nature)}</dd></div></dl>
       <ul class="moves-list" aria-label="${esc(name)} moves">${set.moves.map(move => `<li>${esc(move)}</li>`).join('')}</ul>
       <div class="evs"><span>Stat points</span><strong>${esc(formatPoints(set.spread))}</strong></div>
       <p class="source-note">${set.sourceKind === 'build' ? 'Recorded core · observed spread' : 'Usage-derived set'}</p>
@@ -266,10 +270,9 @@ function renderTeam() {
   const notes = [...new Set((Array.isArray(identity.notes) ? identity.notes : []).map(meaningfulText).filter(note => note && note !== genericEvidenceNote))];
   els.identityNotes.innerHTML = notes.map(note => `<li>${esc(note)}</li>`).join('');
   els.identityNotes.hidden = notes.length === 0;
-  const selections = Array.isArray(identity.supportedSelections) ? identity.supportedSelections : [];
-  const hasPartnerDependency = (identity.synergyLinks || []).some(link => !link.providers.includes(link.consumer));
-  els.supportSelections.hidden = !hasPartnerDependency || !selections.length;
-  els.supportSelectionList.innerHTML = selections.map(slots => `<li>${slots.map(i => esc(setName(state.team[i]))).join(' · ')}</li>`).join('');
+  const cores = Array.isArray(identity.suggestedCores) ? identity.suggestedCores : [];
+  els.coresPanel.hidden = !cores.length;
+  els.coresGrid.innerHTML = cores.map((core,index) => `<article class="core-card" aria-labelledby="core-title-${index}"><h3 id="core-title-${index}">${esc(core.label)}</h3><p>${esc(core.description)}</p><ul class="core-members">${core.slots.map(i => `<li><span class="core-slot" aria-label="Team slot ${i+1}">${i+1}</span><span>${esc(setName(state.team[i]))}</span></li>`).join('')}</ul></article>`).join('');
   els.summary.hidden = false;
   els.pastePanel.hidden = false;
   els.paste.textContent = exportTeam();

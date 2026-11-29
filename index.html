@@ -63,7 +63,6 @@
       <p id="copyStatus" class="copy-status status" role="status" aria-live="polite"></p>
       <section class="summary panel team-identity" id="summary" aria-label="Team plan" hidden>
         <div class="identity-copy"><span>Team plan</span><strong id="teamProfile">—</strong><p id="identitySummary"></p><ul id="identityNotes" class="identity-notes" aria-label="Team considerations" hidden></ul></div>
-        <details id="supportSelections" class="support-selections" hidden><summary>Bring-four options with field support</summary><p>These selections keep the required weather and terrain support together. Choose your lead and speed plan for the matchup.</p><ul id="supportSelectionList"></ul></details>
       </section>
       <div id="teamGrid" class="team-grid" aria-label="Pokémon sets" aria-busy="false">
         <div class="empty-state"><h3>Your next team starts here.</h3><p>Add a few choices above or build a team to explore.</p></div>
@@ -78,6 +77,10 @@
       <summary><span>Data &amp; availability</span><span id="dataBadge" class="badge">Loading available sets…</span></summary>
       <div id="dataDetailsContent" class="data-details-content"><p>Fixed October 2026 Champions Regulation M-C snapshot.</p><p>Set choices use the available records and observed usage. Missing data is never filled with a guessed build.</p></div>
     </details>
+    <section id="coresPanel" class="cores-section panel" aria-labelledby="coresHeading" hidden>
+      <div class="section-head"><div><h2 id="coresHeading">Suggested four-Pokémon cores</h2><p class="section-note">Four ways to bring this team. Pick your lead for the matchup.</p></div></div>
+      <div id="coresGrid" class="cores-grid"></div>
+    </section>
     <footer><span>An independent Pokémon Champions team builder.</span><span>Anchors choose the core. Locks keep the set.</span></footer>
     <noscript><p class="generation-status error">Enable JavaScript to build and edit teams.</p></noscript>
   </main>

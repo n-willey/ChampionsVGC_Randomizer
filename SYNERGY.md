@@ -47,7 +47,17 @@ The independent validator retains its separate legality logic. New synergy evalu
 
 Team notes identify providers. The 15 possible four-member subsets are checked for closure under field dependencies, including dependencies of providers. Each team member must occur in at least one such subset. These are **field-support options**, not optimized matchup recommendations: speed control, pair positioning, weather uptime, opponent disruption, damage thresholds and win probabilities are not simulated. A provider that itself suppresses weather cannot satisfy a weather dependency; weather suppressors elsewhere receive a positioning note.
 
-Existing one-weather construction and one-Mega policies remain. Dual-weather tournament teams can be valid in play but are still outside this builder's construction model. Supporting every possible tactical exception is not claimed.
+One-weather construction remains. Dual-weather tournament teams can be valid in play but are still outside this builder's construction model. Supporting every possible tactical exception is not claimed.
+
+## Mega alternatives and four suggested cores
+
+The roster now allows one or two Mega candidates. Unconstrained builds have a 25% attempt-level preference for reserving a second Mega when slots permit, falling back to one after half the search budget if necessary. This is a variety heuristic, not a measured usage rate or a promised output frequency. Two explicitly anchored or locked Megas are preserved; a third is rejected.
+
+Each successful generated team has four distinct suggested four-member subsets. These preserve field support, Plus/Minus partners, and at least one safe ally for ally-damaging attacks. The ranking considers damage, support, speed control and diversity. Labels include weather, Trick Room, Tailwind, Psychic Terrain, offense and balance only when the selected four meet the corresponding checks. A one-Mega subset receives a preference; a no-Mega subset can still rank higher. With two Mega candidates, both must appear among the recommendations, in separate lineups. Subsets containing two evolved forms are excluded from recommendations rather than assuming both can Mega Evolve.
+
+The rule allowing only one Mega Evolution per battle is stated in the official Regulation M-C announcement: https://champions-news.pokemon-home.com/en/page/816.html . Carrying both candidates into a real battle can still be legal, but evaluating the second candidate's unevolved battle role is outside these suggestions.
+
+Cards show the chosen pre-Mega ability and the active Mega ability from the frozen form metadata. Exports retain the entry ability. No selected set is changed solely for display.
 
 Soft weight multipliers are bounded engineering heuristics, not estimates of conditional probabilities. The teammate signal remains the original normalized, pairwise marginal association, now given a larger bounded influence. It does not distinguish tournament success from usage or establish a causal interaction.
 
