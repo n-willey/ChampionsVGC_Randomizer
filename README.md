@@ -49,4 +49,8 @@ The suite covers dependency rules, ability and move preferences, actual rain/ter
 
 ## Updating your GitHub Pages site
 
-Upload the revised `index.html`, `app.js`, `engine.js`, `validation.js` and `styles.css` to the same repository paths, replacing the previous versions. Keep `worker.js`, `synergy.js` and `public/` in place. Commit to the Pages source branch and wait for deployment, then refresh the page. This archive also includes `.nojekyll` for static GitHub Pages hosting.
+Upload the revised `index.html`, `app.js`, `engine.js`, `validation.js`, `worker.js` and `styles.css` to the same repository paths, replacing the previous versions. Keep `synergy.js` and `public/` in place. Commit to the Pages source branch and wait for deployment, then refresh the page. This archive also includes `.nojekyll` for static GitHub Pages hosting.
+
+## Cached-page compatibility fix
+
+The renderer now creates a missing cores section or grid when the loaded HTML predates those elements. Versioned URLs refresh the app, styles, worker and engine together. Rendering failures roll back the team and identity rather than incorrectly reporting that a newly applied team was unchanged.

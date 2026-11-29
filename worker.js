@@ -1,4 +1,4 @@
-import { createEngine } from './engine.js';
+import { createEngine } from './engine.js?v=20261129-core-fix1';
 
 const DATA_TIMEOUT_MS = 45000;
 

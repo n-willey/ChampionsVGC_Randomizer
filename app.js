@@ -1,4 +1,5 @@
 const byId = id => document.getElementById(id);
+const ASSET_VERSION = '20261129-core-fix1';
 const els = {
   gen: byId('generateBtn'), copy: byId('copyBtn'), slider: byId('metaWeight'), weight: byId('weightLabel'),
   grid: byId('teamGrid'), paste: byId('pasteText'), pastePanel: byId('pastePanel'), copyStatus: byId('copyStatus'),
@@ -89,7 +90,7 @@ function failBackend(error) {
   }
 }
 function makeWorker() {
-  const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'champions-team-builder' });
+  const worker = new Worker(new URL(`./worker.js?v=${ASSET_VERSION}`, import.meta.url), { type: 'module', name: 'champions-team-builder' });
   backend = { kind: 'worker', worker };
   worker.addEventListener('message', event => {
     if (backend?.worker !== worker) return;
@@ -150,7 +151,7 @@ async function loadBackend() {
     makeWorker();
     return sendRequest('init', { baseURL });
   }
-  const { createRuntime } = await import('./worker.js');
+  const { createRuntime } = await import('./worker.js?v=20261129-core-fix1');
   await nextPaint();
   const runtime = await createRuntime({ baseURL, onProgress: message => setStatus(message, 'busy') });
   backend = { kind: 'main', runtime };
@@ -232,8 +233,36 @@ function exportTeam() {
     return [`${base} @ ${set.item}`, `Ability: ${set.ability}`, 'Level: 50', `EVs: ${formatPoints(set.spread)}`, `${set.spread.nature} Nature`, ...set.moves.map(move => `- ${move}`)].join('\n');
   }).join('\n\n');
 }
+function ensureCoresSection() {
+  // A cached page may predate the cores section. Upgrade it in place so a
+  // successful build never fails because optional presentation nodes are absent.
+  els.coresPanel = byId('coresPanel');
+  if (!els.coresPanel) {
+    const panel = document.createElement('section');
+    panel.id = 'coresPanel'; panel.className = 'cores-section panel'; panel.hidden = true;
+    panel.setAttribute('aria-labelledby','coresHeading');
+    panel.innerHTML = '<div class="section-head"><div><h2 id="coresHeading">Suggested four-Pokémon cores</h2><p class="section-note">Four ways to bring this team. Pick your lead for the matchup.</p></div></div>';
+    const host = document.querySelector('main') || document.body;
+    host.insertBefore(panel,host.querySelector('footer'));
+    els.coresPanel = panel;
+  }
+  els.coresGrid = byId('coresGrid');
+  if (!els.coresGrid) {
+    const grid = document.createElement('div');
+    grid.id = 'coresGrid'; grid.className = 'cores-grid';
+    els.coresPanel.appendChild(grid); els.coresGrid = grid;
+  }
+  const legacy = byId('supportSelections');
+  if (legacy) legacy.hidden = true;
+}
 function renderTeam() {
-  if (!state.team.length) { syncControls(); return; }
+  ensureCoresSection();
+  if (!state.team.length) {
+    els.grid.innerHTML = '<div class="empty-state"><h3>Your next team starts here.</h3><p>Add a few choices above or build a team to explore.</p></div>';
+    els.summary.hidden = true; els.pastePanel.hidden = true; els.coresPanel.hidden = true;
+    els.coresGrid.innerHTML = ''; els.paste.textContent = '';
+    syncControls(); return;
+  }
   els.grid.innerHTML = state.team.map((set, index) => {
     const pokemon = set.pokemon;
     const name = setName(set), locked = state.locks.has(index), anchored = state.preferences.pokemon.includes(pokemon.species);
@@ -302,6 +331,7 @@ async function perform(action = 'build', index) {
   const trigger = document.activeElement;
   const restoreFocus = Boolean(trigger?.matches?.('#generateBtn, #rerollUnlockedBtn, [data-set-reroll], [data-reroll]'));
   const snapshot = { preferences: clone(state.preferences), team: clone(state.team), locks: [...state.locks].sort((a, b) => a - b), usagePreference: state.usagePreference, action, ...(index !== undefined ? { index } : {}) };
+  const previousIdentity = clone(state.identity);
   setBusy(true, 'building');
   setStatus(action === 'reroll-set' ? `Finding another supported ${setName(state.team[index])} set…` : 'Finding a coherent team around your choices…', 'busy');
   let result;
@@ -318,6 +348,9 @@ async function perform(action = 'build', index) {
     setStatus(textValue(result.message, action === 'reroll-set' ? 'Set changed. The rest of your team is kept.' : action === 'reroll-pokemon' ? 'Pokémon changed. The other five sets are kept.' : state.locks.size ? `Team ready. ${state.locks.size} locked ${state.locks.size === 1 ? 'set was' : 'sets were'} kept.` : 'Team ready. Lock any sets you want to keep.'), 'success');
     return result;
   } catch (error) {
+    state.team = clone(snapshot.team);
+    state.identity = previousIdentity;
+    try { renderTeam(); } catch { /* Preserve the original error and model state. */ }
     state.ready = false;
     disposeBackend();
     result = { ok: false, error: { code: error.code || 'ENGINE_ERROR', message: textValue(error.message, 'The builder could not finish this request.') } };
