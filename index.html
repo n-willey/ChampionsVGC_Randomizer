@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Build a Pokémon Champions team around your favorite Pokémon. Lock the sets you like and reroll the rest." />
+  <meta name="theme-color" content="#0b1017" />
+  <title>Champions Team Builder</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">POKÉMON CHAMPIONS · VGC</p>
+        <h1>Champions Team Builder</h1>
+        <p class="lede">Choose the Pokémon you want. Keep the sets you like and build around them.</p>
+      </div>
+      <div class="format-badge" aria-label="Team format"><strong>6 Pokémon</strong><span>Bring 6 · Pick 4 · Level 50</span></div>
+    </header>
+
+    <section class="builder panel" aria-labelledby="builderHeading">
+      <div class="section-head builder-head">
+        <div>
+          <h2 id="builderHeading">Build around</h2>
+          <p class="section-note">Anchors keep a Pokémon on your team. Card locks keep its exact set.</p>
+          <p id="snapshotLabel" class="snapshot-label">Loading snapshot…</p>
+        </div>
+        <button id="clearPreferencesBtn" class="text-button" type="button" data-mutation disabled>Clear choices</button>
+      </div>
+
+      <div class="builder-controls">
+        <div class="field-group">
+          <label for="pokemonSearch">Pokémon</label>
+          <div class="input-action">
+            <input id="pokemonSearch" list="pokemonOptions" placeholder="Search Pokémon or Mega forms…" autocomplete="off" spellcheck="false" aria-describedby="pokemonHint" data-mutation disabled />
+            <datalist id="pokemonOptions"></datalist>
+            <button id="addPokemonBtn" class="add-button" type="button" aria-label="Add Pokémon anchor" data-mutation disabled>Add</button>
+          </div>
+          <p class="field-hint" id="pokemonHint">Choose one or more Pokémon for your core.</p>
+          <div id="pokemonAnchors" class="chips" aria-label="Pokémon anchors"></div>
+        </div>
+        <div class="weight-control">
+          <div class="label-row"><label for="metaWeight">Pokémon preference</label><strong id="weightLabel">Balanced</strong></div>
+          <input id="metaWeight" type="range" min="0" max="100" value="50" aria-describedby="styleHint" data-mutation disabled />
+          <div class="range-notes" id="styleHint"><span>More variety</span><span>Common picks</span></div>
+          <p class="weight-help">Same set and team checks at every setting.</p>
+        </div>
+        <button id="generateBtn" class="primary build-button" type="button" data-mutation disabled>Build team</button>
+      </div>
+      <p id="generationStatus" class="generation-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    </section>
+
+    <section class="team-section" aria-labelledby="teamHeading">
+      <div class="team-toolbar">
+        <div class="team-heading"><h2 id="teamHeading">Your team</h2><span id="lockCount" class="lock-count">0 / 6 locked</span></div>
+        <div class="team-tools">
+          <button id="unlockAllBtn" class="text-button" type="button" disabled data-mutation>Unlock all</button>
+          <button id="rerollUnlockedBtn" class="secondary" type="button" disabled data-mutation>Reroll unlocked</button>
+          <button id="copyBtn" class="secondary copy-button" type="button" disabled>Copy team</button>
+        </div>
+      </div>
+      <p id="copyStatus" class="copy-status status" role="status" aria-live="polite"></p>
+      <section class="summary panel team-identity" id="summary" aria-label="Team plan" hidden>
+        <div class="identity-copy"><span>Team plan</span><strong id="teamProfile">—</strong><p id="identitySummary"></p><ul id="identityNotes" class="identity-notes" aria-label="Team considerations" hidden></ul></div>
+        <details id="supportSelections" class="support-selections" hidden><summary>Bring-four options with field support</summary><p>These selections keep the required weather and terrain support together. Choose your lead and speed plan for the matchup.</p><ul id="supportSelectionList"></ul></details>
+      </section>
+      <div id="teamGrid" class="team-grid" aria-label="Pokémon sets" aria-busy="false">
+        <div class="empty-state"><h3>Your next team starts here.</h3><p>Add a few choices above or build a team to explore.</p></div>
+      </div>
+    </section>
+
+    <section class="paste panel" id="pastePanel" aria-labelledby="exportHeading" hidden>
+      <div class="section-head"><h2 id="exportHeading">Team export</h2><span>Showdown format</span></div>
+      <pre id="pasteText" tabindex="0" aria-label="Copyable team export"></pre>
+    </section>
+    <details id="dataDetails" class="data-details panel">
+      <summary><span>Data &amp; availability</span><span id="dataBadge" class="badge">Loading available sets…</span></summary>
+      <div id="dataDetailsContent" class="data-details-content"><p>Fixed October 2026 Champions Regulation M-C snapshot.</p><p>Set choices use the available records and observed usage. Missing data is never filled with a guessed build.</p></div>
+    </details>
+    <footer><span>An independent Pokémon Champions team builder.</span><span>Anchors choose the core. Locks keep the set.</span></footer>
+    <noscript><p class="generation-status error">Enable JavaScript to build and edit teams.</p></noscript>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

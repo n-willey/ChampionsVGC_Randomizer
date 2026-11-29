@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "compiler": {
+    "id": "champions-frozen-snapshot/1",
+    "files": {
+      "scripts/build_data.py": {
+        "sha256": "71071e587764dc8330e036036f65b17bca84be494bd5257486fc6c0fb90e6c14",
+        "bytes": 24191
+      },
+      "scripts/build_snapshot.py": {
+        "sha256": "384ad6173f64d3c464fa1e136d386623d9e50f614f3bc0a24129355ed56c1324",
+        "bytes": 17631
+      }
+    }
+  },
+  "snapshotId": "gen9championsvgc2026regmc-2026-10-970d1e5baec44b1b",
+  "snapshotMonth": "2026-10",
+  "format": "gen9championsvgc2026regmc",
+  "regulation": "M-C",
+  "sourceVersionPolicy": "Exact retained bytes are pinned by SHA-256. An upstream commit identifier was not recorded; no commit identity is inferred from mutable upstream URLs.",
+  "sourceLock": {
+    "path": "scripts/snapshot-sources.json",
+    "sha256": "5e4b95644c5a221b99ede1087dbf93a39077b405d808212ed949da3d982bbcdc",
+    "bytes": 6527
+  },
+  "sources": [
+    {
+      "id": "stats1500",
+      "path": "research/stats-1500.json",
+      "sha256": "97dea097f98a9eb1333c2f7b0b2f1ceccd1fa075e60a86a4856014b9f6f7a1b1",
+      "bytes": 17971429,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://www.smogon.com/stats/2026-10/chaos/gen9championsvgc2026regmc-1500.json"
+    },
+    {
+      "id": "statsAll",
+      "path": "research/stats-0.json",
+      "sha256": "238590d8b34afb940a39d59d4d40b8d607481bb30e1628f7263336d8658121f9",
+      "bytes": 12356944,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://www.smogon.com/stats/2026-10/chaos/gen9championsvgc2026regmc-0.json"
+    },
+    {
+      "id": "suppliedArchive",
+      "path": "public/champions_pool.json",
+      "sha256": "17a70e83b093faac6529b6a3ce51d0274c9b31d6b02e331036c8ceba00b58c33",
+      "bytes": 274971,
+      "origin": "supplied archive",
+      "upstreamReference": null
+    },
+    {
+      "id": "dexJson",
+      "path": "research/pokedex.json",
+      "sha256": "e8fddabe34fb7b2c326893150059e6ec4d0741ea6b021e1b33f3f250abc36876",
+      "bytes": 524244,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://play.pokemonshowdown.com/data/pokedex.json"
+    },
+    {
+      "id": "movesJson",
+      "path": "research/moves.json",
+      "sha256": "26909a321a7e4528d14a7dffd24173aa03a6845776cf41c39cc3d76f8e14616b",
+      "bytes": 261001,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://play.pokemonshowdown.com/data/moves.json"
+    },
+    {
+      "id": "dexSource",
+      "path": "research/pokedex.ts",
+      "sha256": "5e572601f4700f99835845eee5cd3e53362e43d885e2753fcc32418f636b83ed",
+      "bytes": 538334,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/pokedex.ts"
+    },
+    {
+      "id": "itemsSource",
+      "path": "research/items.ts",
+      "sha256": "6a9c7eeb9cfda861d9fb22084b10af46d03da4729981424ff155399907b66ed4",
+      "bytes": 163629,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/items.ts"
+    },
+    {
+      "id": "abilitiesSource",
+      "path": "research/abilities.ts",
+      "sha256": "e942ef6a75cdd50095f6b68c27e772ea91f2202714a30b04539ff17b7b93c065",
+      "bytes": 156890,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/abilities.ts"
+    },
+    {
+      "id": "championsFormats",
+      "path": "research/champions-formats-data.ts",
+      "sha256": "447874c88c4cacbb9a486b10f23a2cc3bdc8d67f2328cd39f45b913364b270db",
+      "bytes": 106158,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/mods/champions/formats-data.ts"
+    },
+    {
+      "id": "championsLearnsets",
+      "path": "research/champions-learnsets.ts",
+      "sha256": "826d302703358260a1c4967e2bf8edd15f1fe7e0f664c8ab14aff734906cc9d0",
+      "bytes": 348078,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/mods/champions/learnsets.ts"
+    },
+    {
+      "id": "championsMoves",
+      "path": "research/champions-moves.ts",
+      "sha256": "bcd4263a7c72e8c1d9ec0e4ffb9f1b63e6d936994c79acfc0a33f2dcc3ab2f04",
+      "bytes": 19212,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/mods/champions/moves.ts"
+    },
+    {
+      "id": "championsItems",
+      "path": "research/champions-items.ts",
+      "sha256": "2bdaa053fe617ee859767bc4744cd1e00cddb994d7d9229bfb92d409c928c190",
+      "bytes": 15884,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/mods/champions/items.ts"
+    },
+    {
+      "id": "championsAbilities",
+      "path": "research/champions-abilities.ts",
+      "sha256": "0c3a61bc77552f87fbbe73a7cd3fd9fae8fec7da374e1159a23b6891bd155708",
+      "bytes": 2794,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/mods/champions/abilities.ts"
+    },
+    {
+      "id": "championsRules",
+      "path": "research/champions-rulesets.ts",
+      "sha256": "46478a1b71cdc7dfc5628a0efa801981eef091125bc930ba2bfd19edacdea752",
+      "bytes": 6067,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/mods/champions/rulesets.ts"
+    },
+    {
+      "id": "championsScripts",
+      "path": "research/champions-scripts.ts",
+      "sha256": "b8c0005064c70d5066f807ad07e9959dd79ac2146d7ea5c4a92808df336b0df8",
+      "bytes": 21877,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/mods/champions/scripts.ts"
+    },
+    {
+      "id": "formats",
+      "path": "research/config-formats.ts",
+      "sha256": "2321085a7c1bafe93b3b4edd88e0674b864c9003efd55da917beb9b29c947580",
+      "bytes": 286705,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/config/formats.ts"
+    },
+    {
+      "id": "dexFormats",
+      "path": "research/dex-formats.ts",
+      "sha256": "d2297e9e0a320ac536ed62f85008e5f093e2a5cbf89dbf9a4a5e5bc82fbcd5ad",
+      "bytes": 46679,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/sim/dex-formats.ts"
+    },
+    {
+      "id": "teamValidator",
+      "path": "research/team-validator.ts",
+      "sha256": "19c3c3d305cfe1247380c364bd48974220b9dccef1a8da53039e90c3b84c4a1d",
+      "bytes": 117564,
+      "origin": "retained upstream snapshot",
+      "upstreamReference": "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/sim/team-validator.ts"
+    }
+  ],
+  "artifacts": {
+    "public/expanded_pool.json": {
+      "sha256": "2192e03934d58b41c9a15539bce8a4775874f4e0b9f800f5a46fc6a4a8da2c29",
+      "bytes": 23975629
+    },
+    "public/expanded_pool.js": {
+      "sha256": "da41056682c1b26fb2d964bbd4980faddafd05b1aad901c60336163040745e75",
+      "bytes": 23975662
+    },
+    "public/game_metadata.json": {
+      "sha256": "07a494ba44ab1ac1d4d6ffb7f60890376733570444bbb1772f4bd44d1e73236a",
+      "bytes": 679797
+    },
+    "public/game_metadata.js": {
+      "sha256": "ab6554bf4e5de8060b77065a8f93d30ae21dd667f40d0cab63352087d2ce515d",
+      "bytes": 679830
+    },
+    "public/evidence.json": {
+      "sha256": "d5b41bae3e4c3271edb0e576b1fbf2868d30b319baa4c344108378d9d304e076",
+      "bytes": 524238
+    }
+  },
+  "schemas": {
+    "pool": 5,
+    "metadata": 1,
+    "evidence": 1
+  },
+  "counts": {
+    "catalogueForms": 346,
+    "compiledAvailableForms": 336,
+    "compiledAvailableMegaForms": 82,
+    "ordinaryEntrySpecies": 259,
+    "metadataForms": 384,
+    "learnsets": 258,
+    "legalItemMetadataEntries": 166,
+    "retainedOptions": {
+      "abilities": 697,
+      "items": 8614,
+      "moves": 17638,
+      "spreads": 290554,
+      "teammates": 101540
+    },
+    "recordedCores": 3,
+    "completeJointRecords": 0
+  },
+  "statRules": {
+    "perStatMaximum": 32,
+    "totalMaximum": 66,
+    "ivs": 31,
+    "level": 50,
+    "source": "Pokemon Showdown sim/dex-formats.ts and sim/team-validator.ts"
+  },
+  "offline": true,
+  "liveUpgradeAllowed": false,
+  "reproduction": "python3 scripts/build_snapshot.py; python3 scripts/build_snapshot.py --check",
+  "preservation": "Raw inputs are immutable. All positive legal source alternatives are retained in the compiled union without top-N truncation. Rejected malformed or illegal source entries remain in raw sources and research/data_audit.json.",
+  "unavailableForms": [
+    "Beedrill",
+    "Gourgeist-Large",
+    "Meganium",
+    "Meowstic-F",
+    "Pidgeot",
+    "Pyroar",
+    "Squawkabilly-Blue",
+    "Squawkabilly-White",
+    "Squawkabilly-Yellow",
+    "Toxtricity-Low-Key"
+  ],
+  "limitations": [
+    "No complete joint set records or battle logs are retained; marginal combinations are generated candidates.",
+    "Raw appearance counts are not effective sample sizes. No confidence interval or sample-size correction is inferred.",
+    "Mutable upstream references identify origin; exact retained content hashes identify this snapshot version.",
+    "Static metadata covers form identity, legal options, stats and selected move fields. It is not a complete battle simulator."
+  ]
+}
